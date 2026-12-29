@@ -18,6 +18,33 @@
   z-index: 11;
 }
 
+// Overlays that bypass the window manager are dragged from the page instead
+// (src/overlay/startManualMove.ts); a drag region would swallow the mouse.
+.manual-move .top {
+  -webkit-app-region: no-drag;
+  cursor: move;
+}
+
+.overlay-resize-grip {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  z-index: 20;
+  cursor: nwse-resize;
+  opacity: 0.4;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--color-text) 50%
+  );
+}
+
+.overlay-resize-grip:hover {
+  opacity: 1;
+}
+
 .top::before {
   content: "";
   width: 100%;

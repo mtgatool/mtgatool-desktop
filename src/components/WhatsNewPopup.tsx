@@ -23,6 +23,10 @@ interface WhatsNewItem {
  */
 const NEW_IN_THIS_VERSION: WhatsNewItem[] = [
   {
+    title: "Overlays stay on top on KDE Wayland",
+    body: "With transparency on, clicking a fullscreen Arena used to push the overlays behind it on KDE Plasma. They now stay above the game. Drag the top bar to move an overlay and the bottom right corner to resize it.",
+  },
+  {
     title: "Decks no longer ask for wildcards you don't need",
     body: 'A deck could claim you were missing copies of a card you already owned a playset of, when your copies were on a different printing than the one in the deck — Arena counts a playset across every printing, and the collection view knew that while the deck list did not. Deck lists and the "wildcards to build it" summary now count every printing too.',
   },
