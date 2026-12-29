@@ -25,10 +25,12 @@ import Chances from "../types/chances";
 import { DbDraftVote } from "../types/dbTypes";
 import bcConnect from "../utils/bcConnect";
 import compareCards from "../utils/compareCards";
+import isKdeWayland from "../utils/electron/isKdeWayland";
 import remote from "../utils/electron/remoteWrapper";
 import getLocalSetting from "../utils/getLocalSetting";
 import Deck from "../utils/mtga/deck";
 import OverlayContent from "./OverlayContent";
+import startManualMove from "./startManualMove";
 
 function getCurrentOverlayId(): number {
   const title = remote.getCurrentWindow().getTitle() || "";
@@ -36,6 +38,7 @@ function getCurrentOverlayId(): number {
 }
 
 export default function Overlay() {
+  const [manualMove] = useState(isKdeWayland);
   const [deck, setDeck] = useState<Deck>();
   // Seed from localStorage on mount. A close/reopen destroys and recreates the
   // overlay window, which mounts too late to catch the one-off
@@ -248,7 +251,8 @@ export default function Overlay() {
 
   return (
     <div
-      className="click-on"
+      className={`click-on${manualMove ? " manual-move" : ""}`}
+      onPointerDown={manualMove ? startManualMove : undefined}
       style={
         allSettings.overlaysTransparency
           ? {
@@ -288,6 +292,7 @@ export default function Overlay() {
           )}
         </div>
       </div>
+      {manualMove && <div className="overlay-resize-grip" />}
     </div>
   );
 }

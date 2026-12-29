@@ -9,6 +9,7 @@ import {
   WINDOW_OVERLAY_3,
   WINDOW_OVERLAY_4,
 } from "../types/app";
+import isKdeWayland from "../utils/electron/isKdeWayland";
 import remote from "../utils/electron/remoteWrapper";
 import getLocalSetting from "../utils/getLocalSetting";
 
@@ -45,11 +46,21 @@ export default function createOverlay(
     area.y + area.height - 48
   );
 
+  const kdeWayland = isKdeWayland();
+
   const newWindow = new remote.BrowserWindow({
     transparent: allSettings.overlaysTransparency,
     // resizable: allSettings.overlayResizable,
     // skipTaskbar: allSettings.overlaySkipTaskbar,
-    focusable: !!allSettings.overlaysTransparency,
+    // KWin stacks the active fullscreen window above every "always on top"
+    // window, so on KDE Wayland a managed overlay drops behind the game as soon
+    // as the game is clicked. On Linux a window *created* non-focusable bypasses
+    // the window manager and stays above it; the setFocusable(false) below comes
+    // too late for that. Moving and resizing are then ours: startManualMove.
+    focusable: !!allSettings.overlaysTransparency && !kdeWayland,
+    // Otherwise Electron keeps the outer few pixels for window manager resizing,
+    // which swallows clicks on our own grip. setBounds still resizes the window.
+    resizable: !kdeWayland,
     backgroundColor: allSettings.overlaysTransparency ? undefined : "#0d0d0f",
     title: overlayIdToTitle[id],
     show: false,
